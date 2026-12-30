@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CookieOS 1.0 — Key Generator</title>
+<style>
+  :root {
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    --mono: "JetBrains Mono", "Fira Code", Consolas, "Courier New", monospace;
+    --bg-base: #0d0a08;
+    --glass: rgba(24, 19, 16, 0.76);
+    --glass-strong: rgba(18, 14, 12, 0.9);
+    --border: rgba(255, 255, 255, 0.12);
+    --border-accent: rgba(245, 158, 11, 0.45);
+    --text: #faf6f0;
+    --muted: rgba(250, 246, 240, 0.62);
+    --accent: #f59e0b;
+    --accent-dark: #d97706;
+    --accent-soft: rgba(245, 158, 11, 0.16);
+    --success: #42c98d;
+    --success-soft: rgba(66, 201, 141, 0.15);
+    --danger: #ef5350;
+    --danger-soft: rgba(239, 83, 80, 0.15);
+    --shadow: 0 30px 80px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    min-height: 100%;
+    font-family: var(--font);
+    color: var(--text);
+    background:
+      radial-gradient(circle at 18% 20%, rgba(245, 158, 11, 0.24), transparent 44%),
+      radial-gradient(circle at 82% 18%, rgba(217, 119, 6, 0.22), transparent 46%),
+      radial-gradient(circle at 70% 85%, rgba(120, 53, 15, 0.34), transparent 52%),
+      linear-gradient(145deg, #0d0907 0%, #1c130e 52%, #0c0907 100%);
+    background-attachment: fixed;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 16px 40px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Декоративные фоновые свечения */
+  .glow-orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(90px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.45;
+    animation: orbFloat 10s ease-in-out infinite alternate;
+  }
+  .glow-orb.one {
+    width: 340px;
+    height: 340px;
+    background: #d97706;
+    top: -80px;
+    left: -80px;
+  }
+  .glow-orb.two {
+    width: 320px;
+    height: 320px;
+    background: #92400e;
+    bottom: -90px;
+    right: -70px;
+    animation-delay: -5s;
+  }
+  @keyframes orbFloat {
+    from { transform: translate(0, 0) scale(1); }
+    to { transform: translate(26px, 18px) scale(1.08); }
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 680px;
+    background: var(--glass);
+    backdrop-filter: blur(26px) saturate(145%);
+    -webkit-backdrop-filter: blur(26px) saturate(145%);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    animation: cardEnter 0.45s cubic-bezier(0.2, 0.85, 0.3, 1);
+  }
+  @keyframes cardEnter {
+    from { opacity: 0; transform: translateY(16px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Шапка */
+  .header {
+    padding: 26px 26px 20px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.03);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .logo-box {
+    width: 62px;
+    height: 62px;
+    border-radius: 16px;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid var(--border-accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 10px 26px rgba(245, 158, 11, 0.25);
+  }
+  .header-text h1 {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+    line-height: 1.2;
+  }
+  .header-text h1 span {
+    color: var(--accent);
+  }
+  .header-text p {
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .body {
+    padding: 22px 26px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* Блок генератора */
+  .section-card {
+    background: rgba(0, 0, 0, 0.26);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+    color: var(--muted);
+  }
+  .section-title-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .key-display {
+    width: 100%;
+    min-height: 64px;
+    padding: 14px 16px;
+    border-radius: 13px;
+    background: rgba(10, 8, 7, 0.72);
+    border: 1px solid var(--border-accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: clamp(16px, 3.6vw, 22px);
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    color: #fde68a;
+    word-break: break-all;
+    box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.45);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .key-display.placeholder {
+    color: var(--muted);
+    font-size: 14px;
+    letter-spacing: 0.4px;
+    border-color: var(--border);
+  }
+  .key-display.pop {
+    animation: keyPop 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+  }
+  @keyframes keyPop {
+    0% { transform: scale(0.96); opacity: 0.55; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .actions-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+  }
+
+  .btn {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 18px;
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.1s, background 0.15s, border-color 0.15s, filter 0.15s;
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.07);
+  }
+  .btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.24);
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn.primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+    color: #160e07;
+    border-color: transparent;
+    box-shadow: 0 10px 24px rgba(217, 119, 6, 0.34);
+  }
+  .btn.primary:hover {
+    filter: brightness(1.08);
+    box-shadow: 0 12px 28px rgba(245, 158, 11, 0.44);
+  }
+  .btn.small {
+    padding: 6px 10px;
+    font-size: 12px;
+    border-radius: 8px;
+    font-weight: 600;
+  }
+  .btn.danger {
+    color: #fca5a5;
+    border-color: rgba(239, 83, 80, 0.35);
+    background: rgba(239, 83, 80, 0.12);
+  }
+  .btn.danger:hover {
+    background: rgba(239, 83, 80, 0.22);
+    border-color: var(--danger);
+  }
+
+  /* Проверщик ключа */
+  .verify-row {
+    display: flex;
+    gap: 10px;
+  }
+  .verify-input {
+    flex: 1;
+    padding: 11px 14px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: rgba(10, 8, 7, 0.65);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .verify-input:focus {
+    border-color: var(--accent);
+  }
+  .verify-result {
+    min-height: 22px;
+    font-size: 12.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 10px;
+    padding: 0;
+    transition: all 0.18s;
+  }
+  .verify-result.ok {
+    padding: 9px 12px;
+    background: var(--success-soft);
+    border: 1px solid rgba(66, 201, 141, 0.35);
+    color: var(--success);
+  }
+  .verify-result.err {
+    padding: 9px 12px;
+    background: var(--danger-soft);
+    border: 1px solid rgba(239, 83, 80, 0.35);
+    color: #fca5a5;
+  }
+
+  /* История */
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 240px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .history-list::-webkit-scrollbar { width: 6px; }
+  .history-list::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 99px;
+  }
+  .history-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+  }
+  .history-key {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--text);
+    word-break: break-all;
+  }
+  .history-meta {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .history-empty {
+    text-align: center;
+    padding: 16px 10px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  /* Инструкция */
+  .guide-steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .step {
+    padding: 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .step strong {
+    display: block;
+    color: var(--accent);
+    margin-bottom: 4px;
+    font-size: 12.5px;
+  }
+
+  /* Уведомление */
+  #toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%) translateY(14px);
+    padding: 10px 16px;
+    border-radius: 11px;
+    background: var(--glass-strong);
+    border: 1px solid var(--border-accent);
+    box-shadow: var(--shadow);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 99;
+  }
+  #toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @media (max-width: 600px) {
+    .header { padding: 20px 18px 16px; }
+    .body { padding: 16px 18px 20px; }
+    .actions-row { grid-template-columns: 1fr; }
+    .verify-row { flex-direction: column; }
+    .guide-steps { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="glow-orb one"></div>
+  <div class="glow-orb two"></div>
+
+  <main class="container">
+    <!-- Шапка с пиксельным логотипом печеньки 24×24 -->
+    <header class="header">
+      <div class="logo-box" id="logo-slot" aria-label="CookieOS 1.0 Logo"></div>
+      <div class="header-text">
+        <h1>CookieOS <span>1.0</span> — Key Generator</h1>
+        <p>Генератор и проверщик лицензионных ключей активации (FNV-1a 32-bit)</p>
+      </div>
+    </header>
+
+    <div class="body">
+      <!-- Генератор ключей -->
+      <section class="section-card">
+        <div class="section-title">
+          <div class="section-title-left">
+            <span id="ico-key"></span>
+            <span>Новый ключ продукта</span>
+          </div>
+          <span style="font-family:var(--mono);font-size:11px;">XXXX-XXXX-XXXX-XXXX-XXXX</span>
+        </div>
+
+        <div class="key-display placeholder" id="key-display">
+          Нажмите «Сгенерировать ключ»
+        </div>
+
+        <div class="actions-row">
+          <button class="btn primary" id="generate-btn">
+            <span id="ico-gen"></span>
+            <span>Сгенерировать ключ</span>
+          </button>
+          <button class="btn" id="copy-main-btn">
+            <span id="ico-copy"></span>
+            <span>Копировать</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Проверщик ключа -->
+      <section class="section-card">
+        <div class="section-title">
+          <div class="section-title-left">
+            <span id="ico-shield"></span>
+            <span>Проверщик ключа</span>
+          </div>
+          <span style="font-size:11px;">Защита от подделки</span>
+        </div>
+
+        <div class="verify-row">
+          <input
+            type="text"
+            id="verify-input"
+            class="verify-input"
+            placeholder="Вставьте ключ: XXXX-XXXX-XXXX-XXXX-XXXX"
+            maxlength="24"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button class="btn" id="verify-btn">Проверить</button>
+        </div>
+        <div class="verify-result" id="verify-result"></div>
+      </section>
+
+      <!-- История последних 10 ключей -->
+      <section class="section-card">
+        <div class="section-title">
+          <div class="section-title-left">
+            <span id="ico-history"></span>
+            <span>История (последние 10)</span>
+          </div>
+          <button class="btn small danger" id="clear-history-btn">Очистить историю</button>
+        </div>
+
+        <div class="history-list" id="history-list"></div>
+      </section>
+
+      <!-- Инструкция -->
+      <section class="guide-steps">
+        <div class="step">
+          <strong>1. Создайте ключ</strong>
+          Нажмите «Сгенерировать ключ» — первые 16 символов создаются случайно, а последние 4 вычисляются по FNV-1a.
+        </div>
+        <div class="step">
+          <strong>2. Скопируйте код</strong>
+          Нажмите «Копировать» рядом с главным ключом или любым ключом из истории.
+        </div>
+        <div class="step">
+          <strong>3. Активируйте CookieOS</strong>
+          Откройте CookieOS 1.0 → <b>Настройки → Активация</b> (или нажмите на водяной знак) и вставьте ключ.
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast"></div>
+
+<script>
+(() => {
+  /* =========================================================================
+   * НАСТРОЙКИ АЛГОРИТМА (FNV-1a 32-bit)
+   * Чтобы ключи принимались в cookie_os_1.0/index.html, константа SECRET
+   * и алфавит ALPHABET должны совпадать в обоих файлах.
+   * ========================================================================= */
+  const SECRET = 'COOKIE_OS_1_0_KEY_SECRET_2026';
+  const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // без I, O, 0, 1
+  const HISTORY_STORAGE_KEY = 'cookieos_keygen_history_v1';
+  const MAX_HISTORY = 10;
+
+  /* ==================== ПИКСЕЛЬНЫЙ ЛОГОТИП ПЕЧЕНЬКИ 24×24 ==================== */
+  function createCookieLogoSVG(size = 44) {
+    const grid = [
+      "........OOOOOOOO........",
+      "......OOHHHHHHHHOO......",
+      "....OOHHLLLLLLLLHHOO....",
+      "...OHHLCCCLLLLLLLLHOO...",
+      "..OHHLLCSCCLLLLLCLLHOO..",
+      "..OHLLLLCCCLLLLCCCLLHO..",
+      ".OHLLLLLLLLLLLLCSCLMMHO.",
+      ".OHLCCCLLLLLLLLLLLLLMHO.",
+      "OHLLCSCCLLLLLCCCLLLLMMDO",
+      "OHLLCCCLLLLLLCSCCLLLMMDO",
+      "OHLLLLLLLLLLLCCCLLLLMMDO",
+      "OHLLLLLCLLLLLLLLLLLLMMDO",
+      "OMLLLLLCCCLLLLLCCCLLMMDO",
+      "OMLCCCLLLLLLLLLCSCCLMMDO",
+      "OMLCSCCLLLLLLLLCCCLLMMDO",
+      "OMMCCCLLLLLLLLLLLLLMMDDO",
+      ".OMMMLLLLLCCCLLLLLMMDDO.",
+      ".ODMMLLLLLCSCCLLLMMMDDO.",
+      "..ODMMLLLLCCCLLLLMMDDO..",
+      "..OODMMMLLLLLLLLMMMDDO..",
+      "...OODMMMMLLLLMMMMDDO...",
+      "....OODDDDDDDDDDDDOO..KK",
+      "......OODDDDDDDDOO...K.K",
+      "..KK....OOOOOOOO........"
+    ];
+    const palette = {
+      'O': '#331c0f', 'H': '#fae0ad', 'L': '#e3a85f', 'M': '#cb8940',
+      'D': '#965924', 'C': '#4a2613', 'S': '#8a5636', 'K': '#d2934b'
+    };
+    let rects = '';
+    for (let y = 0; y < grid.length; y++) {
+      for (let x = 0; x < grid[y].length; x++) {
+        const ch = grid[y][x];
+        if (ch !== '.' && palette[ch]) {
+          rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${palette[ch]}"/>`;
+        }
+      }
+    }
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" style="shape-rendering:crispEdges;display:block;" xmlns="http://www.w3.org/2000/svg">${rects}</svg>`;
+  }
+
+  /* ==================== ВЕКТОРНЫЕ SVG-ИКОНКИ ==================== */
+  const ICONS = {
+    key: (s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none"><circle cx="8" cy="14" r="4" stroke="var(--accent)" stroke-width="2"/><path d="M11 11L20 4M17 6.5L19.5 9M14.5 8.5L17 11" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/></svg>`,
+    gen: (s = 17) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none"><path d="M20 12A8 8 0 1 1 17.6 6.3M20 4V9H15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    copy: (s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none"><rect x="9" y="9" width="11" height="11" rx="2" stroke="currentColor" stroke-width="2"/><path d="M15 9V6C15 4.9 14.1 4 13 4H6C4.9 4 4 4.9 4 6V13C4 14.1 4.9 15 6 15H9" stroke="currentColor" stroke-width="2"/></svg>`,
+    shield: (s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none"><path d="M12 3L20 6V12C20 16.5 16.5 20 12 21.5C7.5 20 4 16.5 4 12V6L12 3Z" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 12L11 14.5L15.5 9.5" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    history: (s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="var(--accent)" stroke-width="2"/><path d="M12 7.5V12L15 14" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    check: (s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none"><path d="M5 12.5L10 17.5L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    cross: (s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`
+  };
+
+  document.getElementById('logo-slot').innerHTML = createCookieLogoSVG(44);
+  document.getElementById('ico-key').innerHTML = ICONS.key();
+  document.getElementById('ico-gen').innerHTML = ICONS.gen();
+  document.getElementById('ico-copy').innerHTML = ICONS.copy();
+  document.getElementById('ico-shield').innerHTML = ICONS.shield();
+  document.getElementById('ico-history').innerHTML = ICONS.history();
+
+  /* ==================== АЛГОРИТМ FNV-1a 32-bit ==================== */
+  function fnv1a32(str, seed = 0x811c9dc5) {
+    let h = seed >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h >>> 0;
+  }
+
+  function computeChecksum4(payload16) {
+    const hash = fnv1a32(payload16 + SECRET, 0x811c9dc5);
+    let out = '';
+    let value = hash >>> 0;
+    for (let i = 0; i < 4; i++) {
+      out += ALPHABET[value % ALPHABET.length];
+      value = Math.floor(value / ALPHABET.length);
+    }
+    return out;
+  }
+
+  function randomChar() {
+    if (window.crypto && window.crypto.getRandomValues) {
+      const arr = new Uint32Array(1);
+      window.crypto.getRandomValues(arr);
+      return ALPHABET[arr[0] % ALPHABET.length];
+    }
+    return ALPHABET[Math.floor(Math.random() * ALPHABET.length)];
+  }
+
+  function formatKeyMask(raw) {
+    const clean = (raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20);
+    const groups = clean.match(/.{1,4}/g);
+    return groups ? groups.join('-') : '';
+  }
+
+  function generateKey() {
+    let payload16 = '';
+    for (let i = 0; i < 16; i++) payload16 += randomChar();
+    const check4 = computeChecksum4(payload16);
+    return formatKeyMask(payload16 + check4);
+  }
+
+  function validateKey(formattedKey) {
+    const key = (formattedKey || '').trim().toUpperCase();
+    if (!/^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(key)) {
+      return { valid: false, reason: 'Неверный формат. Требуется 20 символов: XXXX-XXXX-XXXX-XXXX-XXXX.' };
+    }
+    const clean = key.replace(/-/g, '');
+    const payload16 = clean.slice(0, 16);
+    const enteredCheck4 = clean.slice(16, 20);
+
+    for (let i = 0; i < clean.length; i++) {
+      if (!ALPHABET.includes(clean[i])) {
+        return { valid: false, reason: `Символ «${clean[i]}» не используется в ключах CookieOS 1.0 (исключены I, O, 0, 1).` };
+      }
+    }
+
+    const expectedCheck4 = computeChecksum4(payload16);
+    if (enteredCheck4 !== expectedCheck4) {
+      return { valid: false, reason: 'Ключ поддельный или введён с ошибкой (контрольная сумма FNV-1a не совпала).' };
+    }
+    return { valid: true, key };
+  }
+
+  /* ==================== UI ПОМОЩНИКИ ==================== */
+  const toastEl = document.getElementById('toast');
+  let toastTimer = null;
+  function showToast(text, iconHtml = ICONS.check(15)) {
+    toastEl.innerHTML = `${iconHtml}<span>${text}</span>`;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+  }
+
+  async function copyText(text) {
+    if (!text) return;
+    let ok = false;
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+    } catch {
+      ok = false;
+    }
+    if (!ok && navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      } catch {
+        ok = false;
+      }
+    }
+    showToast(ok ? 'Скопировано!' : 'Не удалось скопировать ключ');
+  }
+
+  /* ==================== ИСТОРИЯ ==================== */
+  function loadHistory() {
+    try {
+      const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+      const arr = JSON.parse(raw || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveHistory(list) {
+    try {
+      localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(list.slice(0, MAX_HISTORY)));
+    } catch {}
+  }
+
+  let history = loadHistory();
+  let currentKey = history.length ? history[0].key : '';
+
+  const keyDisplay = document.getElementById('key-display');
+  const historyListEl = document.getElementById('history-list');
+
+  function renderCurrentKey(animate = false) {
+    if (!currentKey) {
+      keyDisplay.textContent = 'Нажмите «Сгенерировать ключ»';
+      keyDisplay.classList.add('placeholder');
+      return;
+    }
+    keyDisplay.textContent = currentKey;
+    keyDisplay.classList.remove('placeholder');
+    if (animate) {
+      keyDisplay.classList.remove('pop');
+      void keyDisplay.offsetWidth;
+      keyDisplay.classList.add('pop');
+    }
+  }
+
+  function renderHistory() {
+    historyListEl.innerHTML = '';
+    if (!history.length) {
+      historyListEl.innerHTML = '<div class="history-empty">История пока пуста. Сгенерируйте первый ключ.</div>';
+      return;
+    }
+    history.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'history-item';
+
+      const info = document.createElement('div');
+      info.innerHTML = `<div class="history-key">${item.key}</div><div class="history-meta">${item.time}</div>`;
+
+      const copyBtn = document.createElement('button');
+      copyBtn.className = 'btn small';
+      copyBtn.innerHTML = `${ICONS.copy(13)}<span>Копировать</span>`;
+      copyBtn.addEventListener('click', () => copyText(item.key));
+
+      row.appendChild(info);
+      row.appendChild(copyBtn);
+      historyListEl.appendChild(row);
+    });
+  }
+
+  /* ==================== СОБЫТИЯ ==================== */
+  document.getElementById('generate-btn').addEventListener('click', () => {
+    currentKey = generateKey();
+    const now = new Date();
+    const time = now.toLocaleString('ru-RU', {
+      day: '2-digit', month: '2-digit', year: 'numeric',
+      hour: '2-digit', minute: '2-digit', second: '2-digit'
+    });
+    history.unshift({ key: currentKey, time });
+    if (history.length > MAX_HISTORY) history = history.slice(0, MAX_HISTORY);
+    saveHistory(history);
+    renderCurrentKey(true);
+    renderHistory();
+  });
+
+  document.getElementById('copy-main-btn').addEventListener('click', () => {
+    if (!currentKey) {
+      showToast('Сначала сгенерируйте ключ', ICONS.cross(15));
+      return;
+    }
+    copyText(currentKey);
+  });
+
+  document.getElementById('clear-history-btn').addEventListener('click', () => {
+    history = [];
+    saveHistory(history);
+    renderHistory();
+    showToast('История очищена');
+  });
+
+  const verifyInput = document.getElementById('verify-input');
+  const verifyResult = document.getElementById('verify-result');
+
+  verifyInput.addEventListener('input', () => {
+    verifyInput.value = formatKeyMask(verifyInput.value);
+    verifyResult.className = 'verify-result';
+    verifyResult.innerHTML = '';
+  });
+
+  function runVerify() {
+    const res = validateKey(verifyInput.value);
+    if (res.valid) {
+      verifyResult.className = 'verify-result ok';
+      verifyResult.innerHTML = `${ICONS.check(16)}<span>Ключ подлинный! Контрольная сумма FNV-1a подтверждена.</span>`;
+    } else {
+      verifyResult.className = 'verify-result err';
+      verifyResult.innerHTML = `${ICONS.cross(16)}<span>${res.reason}</span>`;
+    }
+  }
+
+  document.getElementById('verify-btn').addEventListener('click', runVerify);
+  verifyInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') runVerify();
+  });
+
+  renderCurrentKey(false);
+  renderHistory();
+})();
+</script>
+</body>
+</html>
